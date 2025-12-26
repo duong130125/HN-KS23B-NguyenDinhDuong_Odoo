@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hotel_booking_tree" model="ir.ui.view">
+        <field name="name">hotel.booking.tree</field>
+        <field name="model">hotel.booking</field>
+        <field name="arch" type="xml">
+            <tree string="Booking" decoration-info="state == 'draft'" decoration-success="state == 'confirmed'" decoration-muted="state == 'done'">
+                <field name="code"/>
+                <field name="customer_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="room_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="check_in"/>
+                <field name="check_out"/>
+                <field name="total_amount"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'confirmed'" decoration-muted="state == 'done'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hotel_booking_form" model="ir.ui.view">
+        <field name="name">hotel.booking.form</field>
+        <field name="model">hotel.booking</field>
+        <field name="arch" type="xml">
+            <form string="Phiếu đặt phòng">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="code" class="oe_edit_only"/>
+                        <h1>
+                            <field name="code" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="customer_id" options="{'no_create': True}"/>
+                            <field name="room_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="check_in"/>
+                            <field name="check_out"/>
+                        </group>
+                        <group name="stats">
+                            <field name="duration" readonly="1"/>
+                            <label for="total_amount" string="Tổng tiền"/>
+                            <div class="o_row">
+                                <field name="total_amount" readonly="1" class="oe_inline" style="font-size: 24px; font-weight: bold; color: #2c3e50;"/>
+                                <span> VNĐ</span>
+                            </div>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Dịch vụ thêm" name="services">
+                            <field name="service_ids" widget="many2many_tags" options="{'color_field': 'color', 'no_create': True}"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hotel_booking_search" model="ir.ui.view">
+        <field name="name">hotel.booking.search</field>
+        <field name="model">hotel.booking</field>
+        <field name="arch" type="xml">
+            <search string="Tìm kiếm Booking">
+                <field name="customer_id" operator="child_of" string="Khách hàng"/>
+                <field name="room_id" string="Số phòng"/>
+                <separator/>
+                <filter string="Booking hôm nay" name="today_bookings" domain="[('check_in', '&gt;=', context_today().strftime('%Y-%m-%d')), ('check_in', '&lt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Phòng" name="group_by_room" context="{'group_by': 'room_id'}"/>
+                    <filter string="Trạng thái" name="group_by_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hotel_booking" model="ir.actions.act_window">
+        <field name="name">Phiếu đặt phòng</field>
+        <field name="res_model">hotel.booking</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_hotel_booking_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tạo một phiếu đặt phòng mới
+            </p>
+        </field>
+    </record>
+</odoo>
